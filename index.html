@@ -3,152 +3,134 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>.bitmap Viewer</title>
+  <title>NTCIP .bitmap Probe Viewer</title>
   <style>
     body {
       font-family: Arial, sans-serif;
       margin: 20px;
-      background: #f5f5f5;
-      color: #222;
+      background: #f3f4f6;
+      color: #111827;
     }
-
-    .panel {
-      background: #fff;
-      padding: 16px;
+    .panel, .viewer {
+      background: white;
       border-radius: 10px;
+      padding: 16px;
+      max-width: 1100px;
+      margin: 0 auto 16px auto;
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-      max-width: 1000px;
-      margin: 0 auto 20px auto;
     }
-
-    h1 {
-      margin-top: 0;
-      font-size: 24px;
-    }
-
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 12px;
-      margin-bottom: 16px;
     }
-
     label {
       display: block;
-      font-size: 14px;
+      font-size: 13px;
+      font-weight: 600;
       margin-bottom: 4px;
-      font-weight: bold;
     }
-
-    input[type="number"],
-    select,
-    input[type="file"] {
+    input, select, button, textarea {
       width: 100%;
-      padding: 8px;
       box-sizing: border-box;
+      padding: 8px;
+      font-size: 14px;
     }
-
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .row > div {
+      flex: 1 1 200px;
+    }
     .checks {
       display: flex;
       flex-wrap: wrap;
       gap: 16px;
-      margin: 10px 0 16px 0;
+      margin-top: 10px;
     }
-
     .checks label {
-      font-weight: normal;
+      font-weight: 400;
       display: flex;
       align-items: center;
       gap: 6px;
       margin: 0;
     }
-
     button {
-      padding: 10px 16px;
+      cursor: pointer;
       border: none;
       border-radius: 6px;
-      background: #222;
+      background: #111827;
       color: white;
-      cursor: pointer;
-      margin-right: 10px;
     }
-
     button:hover {
       background: #000;
     }
-
-    #status {
-      margin-top: 12px;
-      font-size: 14px;
-      color: #333;
-      white-space: pre-wrap;
-    }
-
-    .canvas-wrap {
-      background: #fff;
-      padding: 16px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-      max-width: 1000px;
-      margin: 0 auto;
-      overflow: auto;
-    }
-
     canvas {
-      border: 1px solid #ccc;
+      border: 1px solid #d1d5db;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
-      background: #ddd;
+      background: white;
       display: block;
       max-width: 100%;
     }
-
-    .note {
-      font-size: 13px;
-      color: #555;
-      margin-top: 10px;
-      line-height: 1.5;
+    pre {
+      white-space: pre-wrap;
+      background: #f9fafb;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      overflow: auto;
+      font-size: 12px;
+    }
+    .small {
+      font-size: 12px;
+      color: #4b5563;
     }
   </style>
 </head>
 <body>
   <div class="panel">
-    <h1>Raw .bitmap Viewer</h1>
-
+    <h2>NTCIP .bitmap Probe Viewer</h2>
     <div class="grid">
       <div>
-        <label for="fileInput">Bitmap file</label>
-        <input type="file" id="fileInput" accept=".bitmap,.bin,.dat" />
+        <label>File</label>
+        <input type="file" id="fileInput" accept=".bitmap,.bin,.dat,.txt" />
       </div>
-
       <div>
-        <label for="widthInput">Width (pixels)</label>
-        <input type="number" id="widthInput" value="128" min="1" />
+        <label>Width</label>
+        <input type="number" id="width" value="128" min="1" />
       </div>
-
       <div>
-        <label for="heightInput">Height (pixels)</label>
-        <input type="number" id="heightInput" value="64" min="1" />
+        <label>Height</label>
+        <input type="number" id="height" value="64" min="1" />
       </div>
-
       <div>
-        <label for="headerSkipInput">Skip header bytes</label>
-        <input type="number" id="headerSkipInput" value="0" min="0" />
+        <label>Header skip bytes</label>
+        <input type="number" id="offset" value="0" min="0" />
       </div>
-
       <div>
-        <label for="rowPaddingInput">Row padding bytes</label>
-        <input type="number" id="rowPaddingInput" value="0" min="0" />
+        <label>Row stride bytes (0 = auto)</label>
+        <input type="number" id="stride" value="0" min="0" />
       </div>
-
       <div>
-        <label for="scaleInput">Display scale</label>
-        <input type="number" id="scaleInput" value="4" min="1" max="20" />
+        <label>Scale</label>
+        <input type="number" id="scale" value="4" min="1" max="30" />
       </div>
-
       <div>
-        <label for="bitOrderSelect">Bit order in byte</label>
-        <select id="bitOrderSelect">
+        <label>Mode</label>
+        <select id="mode">
+          <option value="1bit">1-bit packed mono</option>
+          <option value="8bit">8-bit grayscale</option>
+          <option value="1byte">1 byte per pixel mono</option>
+          <option value="asciihex">ASCII hex payload</option>
+        </select>
+      </div>
+      <div>
+        <label>Bit order</label>
+        <select id="bitOrder">
           <option value="msb">MSB first</option>
           <option value="lsb">LSB first</option>
         </select>
@@ -156,155 +138,275 @@
     </div>
 
     <div class="checks">
-      <label><input type="checkbox" id="invertCheckbox" /> Invert pixels</label>
-      <label><input type="checkbox" id="flipHCheckbox" /> Flip horizontally</label>
-      <label><input type="checkbox" id="flipVCheckbox" /> Flip vertically</label>
+      <label><input type="checkbox" id="invert" /> Invert</label>
+      <label><input type="checkbox" id="flipH" /> Flip horizontal</label>
+      <label><input type="checkbox" id="flipV" /> Flip vertical</label>
+      <label><input type="checkbox" id="swap01" /> Treat 0 as ON in 1-bit modes</label>
     </div>
 
-    <button id="renderBtn">Render</button>
-    <button id="downloadBtn">Download PNG</button>
-
-    <div id="status">Load a file, set width and height, then click Render.</div>
-
-    <div class="note">
-      Assumption: this viewer is for <strong>raw 1-bit monochrome bitmap payloads</strong>, typical of extracted sign graphics.
-      If the image looks corrupted, the first things to test are:
-      width, height, header skip, bit order, invert, and row padding.
+    <div class="row">
+      <div><button id="renderBtn">Render</button></div>
+      <div><button id="guessBtn">Try common combinations</button></div>
+      <div><button id="downloadBtn">Download PNG</button></div>
     </div>
+
+    <p class="small">
+      Use this to probe unknown .bitmap payloads. Start with width/height you expect from the sign.
+      If the file is SNMP-export text, try <b>ASCII hex payload</b>.
+    </p>
   </div>
 
-  <div class="canvas-wrap">
+  <div class="viewer">
     <canvas id="canvas"></canvas>
+    <h3>Diagnostics</h3>
+    <pre id="diag"></pre>
+    <h3>Hex preview</h3>
+    <pre id="hexPreview"></pre>
   </div>
 
   <script>
     const fileInput = document.getElementById("fileInput");
-    const widthInput = document.getElementById("widthInput");
-    const heightInput = document.getElementById("heightInput");
-    const headerSkipInput = document.getElementById("headerSkipInput");
-    const rowPaddingInput = document.getElementById("rowPaddingInput");
-    const scaleInput = document.getElementById("scaleInput");
-    const bitOrderSelect = document.getElementById("bitOrderSelect");
-    const invertCheckbox = document.getElementById("invertCheckbox");
-    const flipHCheckbox = document.getElementById("flipHCheckbox");
-    const flipVCheckbox = document.getElementById("flipVCheckbox");
+    const widthEl = document.getElementById("width");
+    const heightEl = document.getElementById("height");
+    const offsetEl = document.getElementById("offset");
+    const strideEl = document.getElementById("stride");
+    const scaleEl = document.getElementById("scale");
+    const modeEl = document.getElementById("mode");
+    const bitOrderEl = document.getElementById("bitOrder");
+    const invertEl = document.getElementById("invert");
+    const flipHEl = document.getElementById("flipH");
+    const flipVEl = document.getElementById("flipV");
+    const swap01El = document.getElementById("swap01");
     const renderBtn = document.getElementById("renderBtn");
+    const guessBtn = document.getElementById("guessBtn");
     const downloadBtn = document.getElementById("downloadBtn");
-    const status = document.getElementById("status");
+    const diagEl = document.getElementById("diag");
+    const hexPreviewEl = document.getElementById("hexPreview");
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
 
-    let currentImageData = null;
+    let rawBuffer = null;
+    let renderedCanvas = null;
 
-    function getBit(byte, bitIndex, order) {
-      if (order === "msb") {
-        return (byte >> (7 - bitIndex)) & 1;
+    function toHexPreview(bytes, count = 128) {
+      const slice = bytes.slice(0, count);
+      let out = "";
+      for (let i = 0; i < slice.length; i += 16) {
+        const row = Array.from(slice.slice(i, i + 16))
+          .map(b => b.toString(16).padStart(2, "0"))
+          .join(" ");
+        out += i.toString(16).padStart(4, "0") + ": " + row + "\n";
       }
-      return (byte >> bitIndex) & 1;
+      return out;
     }
 
-    function renderBitmap(buffer) {
-      const width = parseInt(widthInput.value, 10);
-      const height = parseInt(heightInput.value, 10);
-      const headerSkip = parseInt(headerSkipInput.value, 10);
-      const rowPadding = parseInt(rowPaddingInput.value, 10);
-      const scale = parseInt(scaleInput.value, 10);
-      const bitOrder = bitOrderSelect.value;
-      const invert = invertCheckbox.checked;
-      const flipH = flipHCheckbox.checked;
-      const flipV = flipVCheckbox.checked;
+    function parseAsciiHex(bytes) {
+      const txt = new TextDecoder().decode(bytes);
+      const matches = txt.match(/[0-9A-Fa-f]{2}/g);
+      if (!matches) return new Uint8Array();
+      return new Uint8Array(matches.map(h => parseInt(h, 16)));
+    }
 
-      if (!width || !height || width < 1 || height < 1) {
-        status.textContent = "Invalid width or height.";
-        return;
-      }
+    function getBit(byte, bitIndex, bitOrder) {
+      return bitOrder === "msb"
+        ? ((byte >> (7 - bitIndex)) & 1)
+        : ((byte >> bitIndex) & 1);
+    }
 
-      const bytes = new Uint8Array(buffer);
-      const data = bytes.slice(headerSkip);
-
-      const bytesPerRow = Math.ceil(width / 8);
-      const totalBytesNeeded = (bytesPerRow + rowPadding) * height;
-
-      status.textContent =
-        `File size: ${bytes.length} bytes\n` +
-        `After header skip: ${data.length} bytes\n` +
-        `Expected payload: ${totalBytesNeeded} bytes\n` +
-        `Bytes per row: ${bytesPerRow}\n` +
-        `Row padding: ${rowPadding}`;
-
-      if (data.length < totalBytesNeeded) {
-        status.textContent += "\nWarning: file is smaller than expected for the selected dimensions.";
-      }
-
-      const offCanvas = document.createElement("canvas");
-      offCanvas.width = width;
-      offCanvas.height = height;
-      const offCtx = offCanvas.getContext("2d");
-      const imageData = offCtx.createImageData(width, height);
-      const pixels = imageData.data;
+    function setCanvasImage(pixelGetter, width, height, scale) {
+      const off = document.createElement("canvas");
+      off.width = width;
+      off.height = height;
+      const offCtx = off.getContext("2d");
+      const img = offCtx.createImageData(width, height);
+      const data = img.data;
 
       for (let y = 0; y < height; y++) {
-        const srcY = flipV ? (height - 1 - y) : y;
-        const rowStart = srcY * (bytesPerRow + rowPadding);
-
         for (let x = 0; x < width; x++) {
-          const srcX = flipH ? (width - 1 - x) : x;
-          const byteIndex = rowStart + Math.floor(srcX / 8);
-          const bitIndex = srcX % 8;
-
-          let bit = 0;
-          if (byteIndex < data.length) {
-            bit = getBit(data[byteIndex], bitIndex, bitOrder);
-          }
-
-          if (invert) {
-            bit = bit ? 0 : 1;
-          }
-
-          const color = bit ? 0 : 255; // black pixel for 1, white for 0
-          const px = (y * width + x) * 4;
-          pixels[px] = color;
-          pixels[px + 1] = color;
-          pixels[px + 2] = color;
-          pixels[px + 3] = 255;
+          const v = pixelGetter(x, y);
+          const p = (y * width + x) * 4;
+          data[p] = v;
+          data[p + 1] = v;
+          data[p + 2] = v;
+          data[p + 3] = 255;
         }
       }
 
-      offCtx.putImageData(imageData, 0, 0);
-      currentImageData = offCanvas;
-
+      offCtx.putImageData(img, 0, 0);
       canvas.width = width * scale;
       canvas.height = height * scale;
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+      renderedCanvas = off;
     }
 
-    renderBtn.addEventListener("click", async () => {
-      const file = fileInput.files[0];
-      if (!file) {
-        status.textContent = "Select a .bitmap file first.";
+    function render() {
+      if (!rawBuffer) {
+        diagEl.textContent = "No file loaded.";
         return;
       }
 
-      try {
-        const buffer = await file.arrayBuffer();
-        renderBitmap(buffer);
-      } catch (err) {
-        status.textContent = "Failed to read file: " + err.message;
+      const width = parseInt(widthEl.value, 10);
+      const height = parseInt(heightEl.value, 10);
+      const offset = parseInt(offsetEl.value, 10);
+      const strideInput = parseInt(strideEl.value, 10);
+      const scale = parseInt(scaleEl.value, 10);
+      const mode = modeEl.value;
+      const bitOrder = bitOrderEl.value;
+      const invert = invertEl.checked;
+      const flipH = flipHEl.checked;
+      const flipV = flipVEl.checked;
+      const swap01 = swap01El.checked;
+
+      const rawBytes = new Uint8Array(rawBuffer);
+      let bytes = rawBytes.slice(offset);
+
+      if (mode === "asciihex") {
+        bytes = parseAsciiHex(bytes);
       }
+
+      hexPreviewEl.textContent = toHexPreview(bytes);
+
+      let diag = [];
+      diag.push(`Original file bytes: ${rawBytes.length}`);
+      diag.push(`After offset: ${bytes.length}`);
+      diag.push(`Mode: ${mode}`);
+      diag.push(`Width x Height: ${width} x ${height}`);
+
+      if (mode === "1bit") {
+        const autoStride = Math.ceil(width / 8);
+        const stride = strideInput > 0 ? strideInput : autoStride;
+        diag.push(`Stride bytes: ${stride} (auto would be ${autoStride})`);
+        diag.push(`Expected bytes: ${stride * height}`);
+
+        setCanvasImage((x, y) => {
+          let sx = flipH ? (width - 1 - x) : x;
+          let sy = flipV ? (height - 1 - y) : y;
+          const byteIndex = sy * stride + Math.floor(sx / 8);
+          const bitIndex = sx % 8;
+          if (byteIndex >= bytes.length) return 200;
+          let bit = getBit(bytes[byteIndex], bitIndex, bitOrder);
+          if (swap01) bit = bit ? 0 : 1;
+          let on = bit === 1;
+          if (invert) on = !on;
+          return on ? 0 : 255;
+        }, width, height, scale);
+
+      } else if (mode === "8bit") {
+        const autoStride = width;
+        const stride = strideInput > 0 ? strideInput : autoStride;
+        diag.push(`Stride bytes: ${stride} (auto would be ${autoStride})`);
+        diag.push(`Expected bytes: ${stride * height}`);
+
+        setCanvasImage((x, y) => {
+          let sx = flipH ? (width - 1 - x) : x;
+          let sy = flipV ? (height - 1 - y) : y;
+          const idx = sy * stride + sx;
+          if (idx >= bytes.length) return 200;
+          let v = bytes[idx];
+          if (invert) v = 255 - v;
+          return v;
+        }, width, height, scale);
+
+      } else if (mode === "1byte") {
+        const autoStride = width;
+        const stride = strideInput > 0 ? strideInput : autoStride;
+        diag.push(`Stride bytes: ${stride} (auto would be ${autoStride})`);
+        diag.push(`Expected bytes: ${stride * height}`);
+
+        setCanvasImage((x, y) => {
+          let sx = flipH ? (width - 1 - x) : x;
+          let sy = flipV ? (height - 1 - y) : y;
+          const idx = sy * stride + sx;
+          if (idx >= bytes.length) return 200;
+          let on = bytes[idx] !== 0;
+          if (swap01) on = !on;
+          if (invert) on = !on;
+          return on ? 0 : 255;
+        }, width, height, scale);
+
+      } else if (mode === "asciihex") {
+        const autoStride = Math.ceil(width / 8);
+        const stride = strideInput > 0 ? strideInput : autoStride;
+        diag.push(`ASCII hex decoded bytes: ${bytes.length}`);
+        diag.push(`Stride bytes: ${stride} (auto would be ${autoStride})`);
+        diag.push(`Expected bytes: ${stride * height}`);
+
+        setCanvasImage((x, y) => {
+          let sx = flipH ? (width - 1 - x) : x;
+          let sy = flipV ? (height - 1 - y) : y;
+          const byteIndex = sy * stride + Math.floor(sx / 8);
+          const bitIndex = sx % 8;
+          if (byteIndex >= bytes.length) return 200;
+          let bit = getBit(bytes[byteIndex], bitIndex, bitOrder);
+          if (swap01) bit = bit ? 0 : 1;
+          let on = bit === 1;
+          if (invert) on = !on;
+          return on ? 0 : 255;
+        }, width, height, scale);
+      }
+
+      diagEl.textContent = diag.join("\n");
+    }
+
+    function tryCommonCombinations() {
+      if (!rawBuffer) {
+        diagEl.textContent = "No file loaded.";
+        return;
+      }
+
+      const combos = [
+        { mode: "1bit", bit: "msb", invert: false, swap01: false },
+        { mode: "1bit", bit: "lsb", invert: false, swap01: false },
+        { mode: "1bit", bit: "msb", invert: true,  swap01: false },
+        { mode: "1bit", bit: "lsb", invert: true,  swap01: false },
+        { mode: "1bit", bit: "msb", invert: false, swap01: true  },
+        { mode: "8bit", bit: "msb", invert: false, swap01: false },
+        { mode: "8bit", bit: "msb", invert: true,  swap01: false },
+        { mode: "1byte",bit: "msb", invert: false, swap01: false },
+        { mode: "asciihex",bit:"msb",invert:false, swap01:false }
+      ];
+
+      let report = [];
+      report.push("Tried common combinations. This button does not show all previews.");
+      report.push("It only rotates settings quickly. Use a better mode manually after this.");
+      diagEl.textContent = report.join("\n");
+
+      let i = 0;
+      function step() {
+        if (i >= combos.length) return;
+        const c = combos[i++];
+        modeEl.value = c.mode;
+        bitOrderEl.value = c.bit;
+        invertEl.checked = c.invert;
+        swap01El.checked = c.swap01;
+        render();
+        setTimeout(step, 500);
+      }
+      step();
+    }
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      rawBuffer = await file.arrayBuffer();
+      const bytes = new Uint8Array(rawBuffer);
+      hexPreviewEl.textContent = toHexPreview(bytes);
+      diagEl.textContent = `Loaded ${file.name}\nFile size: ${bytes.length} bytes`;
     });
 
+    renderBtn.addEventListener("click", render);
+    guessBtn.addEventListener("click", tryCommonCombinations);
     downloadBtn.addEventListener("click", () => {
-      if (!currentImageData) {
-        status.textContent = "Nothing rendered yet.";
+      if (!renderedCanvas) {
+        diagEl.textContent = "Nothing rendered yet.";
         return;
       }
-
-      const link = document.createElement("a");
-      link.download = "rendered_bitmap.png";
-      link.href = currentImageData.toDataURL("image/png");
-      link.click();
+      const a = document.createElement("a");
+      a.href = renderedCanvas.toDataURL("image/png");
+      a.download = "bitmap_render.png";
+      a.click();
     });
   </script>
 </body>
